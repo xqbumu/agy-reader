@@ -1,0 +1,31 @@
+version: "3"
+
+vars:
+  BIN: ./target/release/agy-reader{{exeExt}}
+
+tasks:
+  build:
+    desc: Release build
+    cmds: [cargo build --release]
+    sources: [src/**/*.rs, Cargo.toml, Cargo.lock]
+    generates: ["{{.BIN}}"]
+
+  test:
+    desc: Run tests
+    cmds: [cargo test]
+
+  list:
+    desc: List Antigravity sessions
+    deps: [build]
+    cmds: ["{{.BIN}} list"]
+
+  html:
+    desc: "Export one session, e.g. task html ID=<id> [OUT=x.html]"
+    deps: [build]
+    requires: { vars: [ID] }
+    cmds: ["{{.BIN}} html {{.ID}} {{.OUT | default (print .ID \".html\")}}"]
+
+  serve:
+    desc: "Web viewer, e.g. task serve [ADDR=127.0.0.1:8787]"
+    deps: [build]
+    cmds: ["{{.BIN}} serve {{.ADDR | default \"127.0.0.1:8787\"}}"]
